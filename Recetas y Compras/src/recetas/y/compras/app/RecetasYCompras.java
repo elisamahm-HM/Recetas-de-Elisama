@@ -7,9 +7,11 @@ package recetas.y.compras.app;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import recetas.y.compras.modelo.Ingrediente;
 import recetas.y.compras.modelo.NoPerecedero;
 import recetas.y.compras.modelo.Perecedero;
 import recetas.y.compras.modelo.Producto;
+import recetas.y.compras.modelo.Receta;
 import recetas.y.compras.persistencia.ConexionBD;
 
 /**
@@ -54,17 +56,18 @@ public class RecetasYCompras {
          }
 
 
+          Receta pasta = new Receta("Pasta Bolonesa", 4);
+          
+          Ingrediente macarrones = new Ingrediente("Macarrones",500,"Gramos", "Cereales");
+          Ingrediente carne = new Ingrediente("Carne",300,"Gramos","Proteina");
+          Ingrediente tomate = new Ingrediente ("Pasta de tomate",100,"ML","verdura");
 
+          pasta.agregarIngrediente(macarrones);
+          pasta.agregarIngrediente(carne);
+          pasta.agregarIngrediente(tomate);
 
-
-
-
-
-
+          System.out.println("Mostrar "+pasta);    
               
-              System.out.println(leche.ToLineaExportar());
-              System.out.println(yogurt.ToLineaExportar());
-              System.out.println(arroz.ToLineaExportar());
     }
     
 }

@@ -46,6 +46,14 @@ public class Perecedero extends Producto{
             return TIPO;
         }
 
+    public LocalDate getFechaCaducidad() {
+        return fechaCaducidad;
+    }
+
+    public void setFechaCaducidad(LocalDate fechaCaducidad) {
+        this.fechaCaducidad = fechaCaducidad;
+    }
+
         @Override
         public boolean estaDisponible() {
             

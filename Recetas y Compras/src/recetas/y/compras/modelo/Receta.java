@@ -16,14 +16,16 @@ public class Receta {
     private int id;
     private String nombre;
     private int raciones;
+    private String tipo;
     private List<Ingrediente> ingredientes = new ArrayList< >();
     
     //CONSTRUCTOR
     
-    public Receta(String nombre, int raciones){
+    public Receta(String nombre, String tipo, int raciones){
         
         
         this.setNombre(nombre);
+        this.setTipo(tipo);
         this.setRaciones(raciones);
           
     }
@@ -65,6 +67,14 @@ public class Receta {
         this.raciones = raciones;
     }
 
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
     public List<Ingrediente> getIngredientes() {
         return ingredientes;
     }
@@ -80,7 +90,7 @@ public class Receta {
     
     @Override
     public String toString(){
-      return "id: "+ id + " nombre: " + nombre + " raciones: " + raciones + " Numero de ingredientes: " + ingredientes.size();  
+      return "id: "+ id + " nombre: " + nombre + " tipo: " +tipo+ " raciones: " + raciones + " Numero de ingredientes: " + ingredientes.size();  
         
     }
 

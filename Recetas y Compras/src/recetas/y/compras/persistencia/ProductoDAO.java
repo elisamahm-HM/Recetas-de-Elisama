@@ -86,13 +86,13 @@ public class ProductoDAO {
 
                 if (Perecedero.TIPO.equals(tipo)) {
 
-                    LocalDate FechaCaducidad = resultado.getDate("FechaCaducidad").toLocalDate();
+                    LocalDate FechaCaducidad = resultado.getDate("fecha_de_caducidad").toLocalDate();
 
                     p = new Perecedero(nombre, cantidad, unidad, categoria, FechaCaducidad);
 
                 } else {
 
-                    LocalDate consumoPreferente = resultado.getDate("consumoPreferente").toLocalDate();
+                    LocalDate consumoPreferente = resultado.getDate("consumo_preferente").toLocalDate();
                     
                     p = new NoPerecedero(nombre, cantidad, unidad, categoria, consumoPreferente);
                 }
@@ -113,7 +113,7 @@ public class ProductoDAO {
          String SQL = "SELECT * FROM Producto WHERE id = ?";
          
          try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            
             Connection conexionBD = ConexionBD.conectar();
             PreparedStatement comandoSQL = conexionBD.prepareStatement(SQL);
             comandoSQL.setInt(1, id);
@@ -130,14 +130,14 @@ public class ProductoDAO {
              
             if(Perecedero.TIPO.equals(tipo)){
                 
-                LocalDate FechaCaducidad = resultado.getDate("FechaCaducidad").toLocalDate();
+                LocalDate FechaCaducidad = resultado.getDate("fecha_de_caducidad").toLocalDate();
 
                 p = new Perecedero(nombre, cantidad, unidad, categoria, FechaCaducidad);
                 
                 
             }else {
                 
-                 LocalDate consumoPreferente = resultado.getDate("consumoPreferente").toLocalDate();
+                 LocalDate consumoPreferente = resultado.getDate("consumo_preferente").toLocalDate();
                     
                     p = new NoPerecedero(nombre, cantidad, unidad, categoria, consumoPreferente);
                 }

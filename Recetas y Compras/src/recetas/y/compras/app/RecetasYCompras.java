@@ -14,7 +14,7 @@ import recetas.y.compras.modelo.Producto;
 import recetas.y.compras.modelo.Receta;
 import recetas.y.compras.persistencia.ConexionBD;
 import recetas.y.compras.persistencia.ProductoDAO;
-
+import java.sql.*;
 /**
  *
  * @author hmyme
@@ -68,7 +68,7 @@ public class RecetasYCompras {
           pasta.agregarIngrediente(tomate);
 
           System.out.println("Mostrar "+pasta);    
-           */   
+           
         Perecedero leche = new Perecedero("leche", 1, "Litro","Lacteos", LocalDate.now().plusDays(5));
         NoPerecedero arroz = new NoPerecedero("arroz",1,"kilo","Cereal",LocalDate.of(2027, 12, 15));
         ProductoDAO pdao = new ProductoDAO(); 
@@ -81,10 +81,53 @@ public class RecetasYCompras {
             System.out.println("Id de la leche despues: "+leche.getId()+ " Id del arroz despues: "+ arroz.getId());
 
         } catch (Exception e) {
-            
+               
             System.out.println("Ha ocurrido un error "+ e.getMessage());
+     
+        }*/  
+        
+        ProductoDAO pDAO = new ProductoDAO();
+        
+        try {
+          List<Producto> lista = pDAO.listarTodos();
+          
+          for(Producto p: lista){
+              
+              
+              System.out.println(p);
+          }
+        
+          Producto p = pDAO.buscarPorId(2);
+          if(p != null){
+              
+              System.out.println(p);
+          }else{
+              
+              System.out.println("No se ha encontrado");
+          }
+            
+        } catch (Exception e) {
+            
+            System.out.println("error en la base de datos: "+e.getMessage());
+            
         }
+        
+        
+        
+
+
+
+
+
+
+        
+        
+        
     }
+    
+    
+    
+    
     
 
 }

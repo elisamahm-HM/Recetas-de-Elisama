@@ -318,6 +318,7 @@ public class RecetasYCompras {
    MenuPrincipal menu = new MenuPrincipal();
         menu.iniciar();
                 
+                
         
     }
 }

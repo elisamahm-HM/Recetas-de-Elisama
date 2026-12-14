@@ -180,7 +180,7 @@ public class ProductoDAO {
             LocalDate limite = LocalDate.now().plusDays(dias);
             comandoSQL.setDate(1, Date.valueOf(limite));
             ResultSet resultado = comandoSQL.executeQuery();
-            resultado.beforeFirst();
+            
 
             while (resultado.next()) {
 

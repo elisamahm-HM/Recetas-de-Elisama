@@ -4,6 +4,17 @@
  */
 package recetas.y.compras.ui;
 
+import recetas.y.compras.modelo.Ingrediente;
+import recetas.y.compras.modelo.Receta;
+import recetas.y.compras.persistencia.RecetaDAO;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.time.LocalDate;
+import java.util.List;
+import recetas.y.compras.modelo.Perecedero;
+import recetas.y.compras.modelo.Producto;
+import recetas.y.compras.persistencia.ProductoDAO;
 import java.util.Scanner;
 
 /**
@@ -44,11 +55,11 @@ public class MenuPrincipal {
                         break;
 
                     case 3:
-                        System.out.println("Qué caduca pronto: en construcción.");
+                        queCaducaPronto();
                         break;
 
                     case 4:
-                        System.out.println("Qué puedo cocinar: en construcción.");
+                        quePuedoCocinar();
                         break;
 
                     case 0:
@@ -67,4 +78,129 @@ public class MenuPrincipal {
         } while (opcion != 0);
 
     }
+
+    private void queCaducaPronto() {
+
+        System.out.println("\n--- QUÉ CADUCA PRONTO ---");
+
+        int dias;
+
+        try {
+
+            System.out.print("¿Cuántos días deseas consultar? ");
+            dias = Integer.parseInt(sc.nextLine());
+
+            if (dias < 0) {
+                System.out.println("Introduce un número de días válido.");
+                return;
+            }
+
+        } catch (NumberFormatException e) {
+
+            System.out.println("Debes introducir un número.");
+            return;
+        }
+
+        ProductoDAO dao = new ProductoDAO();
+
+        List<Producto> productos = dao.buscar(dias);
+
+        if (productos.isEmpty()) {
+
+            System.out.println("No hay productos que caduquen en ese plazo.");
+            return;
+        }
+
+        System.out.println("\n--- RESULTADOS ---");
+
+        for (Producto producto : productos) {
+
+            if (producto instanceof Perecedero) {
+
+                Perecedero perecedero = (Perecedero) producto;
+
+                System.out.println("\nProducto: " + perecedero.getNombre());
+                System.out.println("Cantidad: " + perecedero.getCantidad());
+                System.out.println("Fecha de caducidad: " + perecedero.getFechaCaducidad());
+
+                if (perecedero.estaCaducado()) {
+
+                    System.out.println("Estado: ¡YA CADUCADO!");
+
+                } else if (perecedero.getFechaCaducidad().isEqual(LocalDate.now())) {
+
+                    System.out.println("Estado: ¡CADUCA HOY!");
+
+                } else {
+
+                    System.out.println("Estado: CADUCA PRONTO");
+                    System.out.println("Días restantes: " + perecedero.diasParaCaducar());
+                }
+            }
+        }
+
+    }
+
+    public void quePuedoCocinar() {
+
+        System.out.println("\n--- ¿QUÉ PUEDO COCINAR? ---");
+
+        RecetaDAO dao = new RecetaDAO();
+        List<Receta> recetas = dao.listarTodos();
+
+        ProductoDAO productoDAO = new ProductoDAO();
+        List<Producto> productos = productoDAO.listarTodos();
+        if (recetas.isEmpty()) {
+            System.out.println("No tienes recetas registradas.");
+            return;
+        }
+        for (Receta receta : recetas) {
+
+            System.out.println("\nReceta: " + receta.getNombre());
+
+            boolean sePuedePreparar = true;
+
+            for (Ingrediente ingrediente : receta.getIngredientes()) {
+
+                System.out.println("Ingrediente necesario: " + ingrediente.getNombre());
+
+                boolean encontrado = false;
+                
+                                for (Producto producto : productos) {
+
+                    if (producto.getNombre().equalsIgnoreCase(ingrediente.getNombre())) {
+
+                        encontrado = true;
+
+                        if (producto.getCantidad() >= ingrediente.getCantidad()) {
+                            System.out.println("  Cantidad suficiente.");
+                        } else {
+                            System.out.println("  Cantidad insuficiente. Necesitas: "
+                                    + (ingrediente.getCantidad() - producto.getCantidad())
+                                    + " " + ingrediente.getUnidad());
+
+                            sePuedePreparar = false;
+                        }
+
+                        break;
+                    }
+
+                }
+                if (!encontrado) {
+                    System.out.println("  Falta en la despensa.");
+
+                    sePuedePreparar = false;
+                }
+            }
+            
+            if (sePuedePreparar) {
+                    System.out.println("RESULTADO: ¡Puedes preparar esta receta!");
+                } else {
+                    System.out.println("RESULTADO: Necesitas comprar ingredientes.");
+                }
+
+
+        }
+    }
+
 }

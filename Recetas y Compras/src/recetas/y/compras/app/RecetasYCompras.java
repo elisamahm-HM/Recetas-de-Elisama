@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
  */
 package recetas.y.compras.app;
+
 import recetas.y.compras.ui.MenuRecetas;
 import recetas.y.compras.ui.MenuPrincipal;
 import recetas.y.compras.ui.MenuProductos;
@@ -17,7 +18,9 @@ import recetas.y.compras.modelo.Receta;
 import recetas.y.compras.persistencia.ConexionBD;
 import recetas.y.compras.persistencia.ProductoDAO;
 import java.sql.*;
+import java.util.Scanner;
 import recetas.y.compras.persistencia.RecetaDAO;
+
 /**
  *
  * @author hmyme
@@ -306,38 +309,15 @@ public class RecetasYCompras {
         menu.iniciar();  
         
         System.out.println("hola: ");
-
-        MenuProductos menu = new MenuProductos();
-menu.iniciar();
-*/
-         MenuPrincipal menu = new MenuPrincipal();
-        menu.iniciar(); 
-
-      
-}
-}
-    
-    
-    
-    
-    
-        
-        
-        
-    
-
-  
-   
-
-    
-    
-    
  
+        MenuProductos menuProductos = new MenuProductos(new Scanner(System.in));
+        menuProductos.buscar();
 
-    
+       */
 
-    
-    
-    
-
+   MenuPrincipal menu = new MenuPrincipal();
+        menu.iniciar();
+        
+    }
+}
 

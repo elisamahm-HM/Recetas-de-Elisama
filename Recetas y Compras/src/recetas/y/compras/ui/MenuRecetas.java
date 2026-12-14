@@ -45,11 +45,12 @@ public class MenuRecetas {
                         break;
 
                     case 3:
-                        System.out.println("Modificar receta: en construcción.");
+                        modificar();
                         break;
 
                     case 4:
-                        System.out.println("Eliminar receta: en construcción.");
+
+                        eliminar();
                         break;
 
                     case 0:
@@ -178,7 +179,7 @@ public class MenuRecetas {
             System.out.println("Ingrediente añadido correctamente.");
 
         } while (true);
-        
+
         if (receta.getIngredientes().isEmpty()) {
             System.out.println("No se añadió ningún ingrediente. La receta no se guardó.");
             return;
@@ -190,4 +191,162 @@ public class MenuRecetas {
         System.out.println("Receta añadida correctamente.");
     }
 
+    public void modificar() {
+
+        System.out.println("\n--- MODIFICAR RECETA ---");
+
+        RecetaDAO dao = new RecetaDAO();
+
+        List<Receta> recetas = dao.listarTodos();
+
+        if (recetas.isEmpty()) {
+            System.out.println("No hay recetas registradas.");
+            return;
+        }
+
+        // Mostrar las recetas disponibles
+        for (Receta receta : recetas) {
+            System.out.println(receta);
+        }
+
+        System.out.print("\nIntroduce el ID de la receta que deseas modificar: ");
+        int id = Integer.parseInt(sc.nextLine());
+
+        Receta recetaSeleccionada = null;
+
+        // Buscar la receta por su ID
+        for (Receta receta : recetas) {
+
+            if (receta.getId() == id) {
+                recetaSeleccionada = receta;
+                break;
+            }
+        }
+
+        if (recetaSeleccionada == null) {
+            System.out.println("No existe una receta con ese ID.");
+            return;
+        }
+
+        System.out.println("Receta encontrada: " + recetaSeleccionada);
+
+        // Modificar nombre
+        System.out.print("Nuevo nombre: ");
+        String nombre = sc.nextLine();
+
+        if (!nombre.trim().isEmpty()) {
+            recetaSeleccionada.setNombre(nombre);
+        }
+
+// Modificar tipo
+        System.out.println("¿Deseas cambiar el tipo? (s/n): ");
+        String respuesta = sc.nextLine();
+
+        if (respuesta.equalsIgnoreCase("s")) {
+
+            String tipo = seleccionarTipo();
+
+            if (tipo != null) {
+                recetaSeleccionada.setTipo(tipo);
+            }
+        }
+
+// Modificar raciones
+        System.out.print("Nuevo número de raciones: ");
+        String racionesTexto = sc.nextLine();
+
+        if (!racionesTexto.trim().isEmpty()) {
+            int raciones = Integer.parseInt(racionesTexto);
+            recetaSeleccionada.setRaciones(raciones);
+        }
+        System.out.print("¿Deseas volver a escribir los ingredientes? (s/n): ");
+        String respuestaIngredientes = sc.nextLine();
+
+        boolean cambiarIngredientes = respuestaIngredientes.equalsIgnoreCase("s");
+
+        if (cambiarIngredientes) {
+
+            recetaSeleccionada.getIngredientes().clear();
+
+            System.out.println("\n--- AÑADIR NUEVOS INGREDIENTES ---");
+            System.out.println("Deja el nombre vacío para terminar.");
+
+            String nombreIngrediente;
+
+            do {
+
+                System.out.print("\nNombre del ingrediente: ");
+                nombreIngrediente = sc.nextLine();
+
+                if (nombreIngrediente.trim().isEmpty()) {
+                    break;
+                }
+
+                System.out.print("Cantidad: ");
+                double cantidad = Double.parseDouble(sc.nextLine());
+
+                System.out.print("Unidad: ");
+                String unidad = sc.nextLine();
+
+                System.out.print("Categoría: ");
+                String categoria = sc.nextLine();
+
+                Ingrediente ingrediente = new Ingrediente(
+                        nombreIngrediente,
+                        cantidad,
+                        unidad,
+                        categoria
+                );
+
+                recetaSeleccionada.agregarIngrediente(ingrediente);
+
+                System.out.println("Ingrediente añadido.");
+
+            } while (true);
+
+            if (recetaSeleccionada.getIngredientes().isEmpty()) {
+                System.out.println("Debes introducir al menos un ingrediente.");
+                return;
+            }
+        }
+
+        boolean actualizado = dao.actualizar(recetaSeleccionada, cambiarIngredientes);
+
+        if (actualizado) {
+            System.out.println("Receta modificada correctamente.");
+        } else {
+            System.out.println("No se pudo modificar la receta.");
+        }
+    }
+    public void eliminar() {
+
+    System.out.println("\n--- ELIMINAR RECETA ---");
+
+    RecetaDAO dao = new RecetaDAO();
+
+    List<Receta> recetas = dao.listarTodos();
+
+    if (recetas.isEmpty()) {
+        System.out.println("No hay recetas registradas.");
+        return;
+    }
+
+    // Mostrar recetas disponibles
+    for (Receta receta : recetas) {
+        System.out.println(receta);
+    }
+
+    System.out.print("\nIntroduce el ID de la receta que deseas eliminar: ");
+    int id = Integer.parseInt(sc.nextLine());
+
+    // Eliminar receta
+    boolean eliminado = dao.eliminar(id);
+
+    if (eliminado) {
+        System.out.println("Receta eliminada correctamente.");
+    } else {
+        System.out.println("No existe una receta con ese ID.");
+    }
+}
+    
 }

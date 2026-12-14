@@ -136,13 +136,21 @@ public class RecetaDAO {
     }
 
     public boolean actualizar(Receta r) {
+    return actualizar(r, false);
+}
 
-        String SQL = "UPDATE receta SET nombre  = ?, tipo = ?, raciones = ? WHERE id = ?";
-        boolean actualizado = false;
+public boolean actualizar(Receta r, boolean actualizarIngredientes) {
+
+    String SQL = "UPDATE receta SET nombre = ?, tipo = ?, raciones = ? WHERE id = ?";
+
+    boolean actualizado = false;
+
+    try (Connection conexionBD = ConexionBD.conectar()) {
+
+        conexionBD.setAutoCommit(false);
 
         try {
 
-            Connection conexionBD = ConexionBD.conectar();
             PreparedStatement comandoSQL = conexionBD.prepareStatement(SQL);
 
             comandoSQL.setString(1, r.getNombre());
@@ -152,7 +160,7 @@ public class RecetaDAO {
 
             actualizado = comandoSQL.executeUpdate() > 0;
 
-            if (actualizado) {
+            if (actualizado && actualizarIngredientes) {
 
                 String SQLBorrar = "DELETE FROM receta_ingrediente WHERE id_receta = ?";
 
@@ -161,7 +169,7 @@ public class RecetaDAO {
                 comandoBorrar.setInt(1, r.getId());
                 comandoBorrar.executeUpdate();
 
-                String ingredienteSQL = "INSERT INTO receta_ingrediente(id_receta, nombre, cantidad, unidad) VALUES(?,?,?,?) ";
+                String ingredienteSQL = "INSERT INTO receta_ingrediente(id_receta, nombre, cantidad, unidad, categoria) VALUES(?,?,?,?,?)";
 
                 PreparedStatement comandoInsertar = conexionBD.prepareStatement(ingredienteSQL);
 
@@ -171,36 +179,58 @@ public class RecetaDAO {
                     comandoInsertar.setString(2, ing.getNombre());
                     comandoInsertar.setDouble(3, ing.getCantidad());
                     comandoInsertar.setString(4, ing.getUnidad());
+                    comandoInsertar.setString(5, ing.getCategoria());
 
                     comandoInsertar.executeUpdate();
-
                 }
-
             }
-            conexionBD.close();
+
+            conexionBD.commit();
 
         } catch (SQLException e) {
-            System.out.println("NO se actualizo la lista " + e.getMessage());
+
+            conexionBD.rollback();
+            throw e;
         }
 
-        return actualizado;
+    } catch (SQLException e) {
+
+        System.out.println("Error al actualizar la receta: " + e.getMessage());
     }
+
+    return actualizado;
+}
 
     public boolean eliminar(int id) {
 
-        String SQL = "DELETE FROM receta WHERE id = ? ";
+        String SQLIngredientes = "DELETE FROM receta_ingrediente WHERE id_receta = ?";
+        String SQLReceta = "DELETE FROM receta WHERE id = ?";
+
         boolean eliminado = false;
 
-        try {
-            Connection conexionBD = ConexionBD.conectar();
-            PreparedStatement comandoSQL = conexionBD.prepareStatement(SQL);
+        try (Connection conexionBD = ConexionBD.conectar()) {
 
-            comandoSQL.setInt(1, id);
-            eliminado = comandoSQL.executeUpdate() > 0;
-            conexionBD.close();
+            conexionBD.setAutoCommit(false);
+
+            try (PreparedStatement borrarIngredientes = conexionBD.prepareStatement(SQLIngredientes); PreparedStatement borrarReceta = conexionBD.prepareStatement(SQLReceta)) {
+
+                // Primero eliminamos los ingredientes
+                borrarIngredientes.setInt(1, id);
+                borrarIngredientes.executeUpdate();
+
+                // Después eliminamos la receta
+                borrarReceta.setInt(1, id);
+                eliminado = borrarReceta.executeUpdate() > 0;
+
+                conexionBD.commit();
+
+            } catch (SQLException e) {
+                conexionBD.rollback();
+                throw e;
+            }
 
         } catch (SQLException e) {
-            System.out.println("No se ha eliminado la receta " + e.getMessage());
+            System.out.println("No se ha eliminado la receta: " + e.getMessage());
         }
 
         return eliminado;

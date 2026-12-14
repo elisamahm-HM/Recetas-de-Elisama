@@ -33,8 +33,8 @@ public class MenuPrincipal {
 
                 switch (opcion) {
                     case 1:
-                        MenuProductos menuProductos = new MenuProductos();
-                        menuProductos.iniciar();
+                        MenuProductos menuProductos = new MenuProductos(sc);
+                        menuProductos.abrir();
 
                         break;
 

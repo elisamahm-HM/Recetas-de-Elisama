@@ -76,7 +76,7 @@ public abstract class Producto {
     }
 
     public void setUnidad(String unidad) {
-        if (nombre == null || unidad.trim().isEmpty()){
+        if (unidad == null || unidad.trim().isEmpty()){
             
          throw new IllegalArgumentException(" Unidad no puede estar vacio");   
         }

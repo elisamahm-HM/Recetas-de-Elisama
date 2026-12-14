@@ -10,9 +10,12 @@ import java.util.Scanner;
  */
 public class MenuProductos {
     
-     private final Scanner sc = new Scanner(System.in);
-
-    public void iniciar() {
+     private final Scanner sc;
+     public MenuProductos(Scanner sc) {
+        this.sc = sc;
+    }
+     
+    public void abrir() {
 
         int opcion = -1;
 

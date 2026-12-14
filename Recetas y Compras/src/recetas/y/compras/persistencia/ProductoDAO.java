@@ -205,7 +205,7 @@ public class ProductoDAO {
 
     public List<Producto> buscar(String nombre) {
 
-        String SQL = "SELECT * FROM producto WHERE nombre = ?";
+        String SQL = "SELECT * FROM producto WHERE LOWER(nombre) LIKE LOWER(?)";
 
         List<Producto> lista = new ArrayList<>();
         try {
@@ -213,7 +213,7 @@ public class ProductoDAO {
             Connection conexionBD = ConexionBD.conectar();
             PreparedStatement comandoSQL = conexionBD.prepareStatement(SQL);
 
-            comandoSQL.setString(1, nombre);
+            comandoSQL.setString(1, "%" + nombre + "%");
             ResultSet resultado = comandoSQL.executeQuery();
 
             while (resultado.next()) {

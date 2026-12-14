@@ -65,7 +65,6 @@ public class MenuProductos {
                     case 5:
                         eliminar();
                         break;
-                     
 
                     case 0:
                         System.out.println("Volviendo al menú principal...");
@@ -174,6 +173,8 @@ public class MenuProductos {
     public void modificar() {
 
         System.out.println("\n--- MODIFICAR PRODUCTO ---");
+        
+        listar();
 
         System.out.print("Introduce el ID del producto que deseas modificar: ");
         int id = Integer.parseInt(sc.nextLine());
@@ -191,31 +192,64 @@ public class MenuProductos {
         System.out.println(producto);
         System.out.println("\nIntroduce los nuevos datos:");
 
-        System.out.print("Nuevo nombre: ");
+        System.out.print("Nuevo nombre (Enter para conservar): ");
         String nombre = sc.nextLine();
 
-        System.out.print("Nueva cantidad: ");
-        double cantidad = Double.parseDouble(sc.nextLine());
+        if (nombre.trim().isEmpty()) {
+            nombre = producto.getNombre();
+        }
 
-        System.out.print("Nueva unidad: ");
+        System.out.print("Nueva cantidad (Enter para conservar): ");
+        String cantidadTexto = sc.nextLine();
+
+        double cantidad;
+
+        if (cantidadTexto.trim().isEmpty()) {
+            cantidad = producto.getCantidad();
+        } else {
+            cantidad = Double.parseDouble(cantidadTexto);
+        }
+
+        System.out.print("Nueva unidad (Enter para conservar): ");
         String unidad = sc.nextLine();
 
-        System.out.print("Nueva categoría: ");
+        if (unidad.trim().isEmpty()) {
+            unidad = producto.getUnidad();
+        }
+
+        System.out.print("Nueva categoría (Enter para conservar): ");
         String categoria = sc.nextLine();
+
+        if (categoria.trim().isEmpty()) {
+            categoria = producto.getCategoria();
+        }
 
         LocalDate fecha = null;
 
         if (producto instanceof Perecedero) {
 
-            System.out.print("Nueva fecha de caducidad (AAAA-MM-DD): ");
-            fecha = LocalDate.parse(sc.nextLine());
+            System.out.print("Nueva fecha de caducidad (AAAA-MM-DD, Enter para conservar): ");
+            String fechaTexto = sc.nextLine();
+
+            if (fechaTexto.trim().isEmpty()) {
+                fecha = ((Perecedero) producto).getFechaCaducidad();
+            } else {
+                fecha = LocalDate.parse(fechaTexto);
+            }
 
         } else if (producto instanceof NoPerecedero) {
 
-            System.out.print("Nueva fecha de consumo preferente (AAAA-MM-DD): ");
-            fecha = LocalDate.parse(sc.nextLine());
+            System.out.print("Nueva fecha de consumo preferente (AAAA-MM-DD, Enter para conservar): ");
+            String fechaTexto = sc.nextLine();
 
+            if (fechaTexto.trim().isEmpty()) {
+                fecha = ((NoPerecedero) producto).getConsumoPreferente();
+            } else {
+                fecha = LocalDate.parse(fechaTexto);
+            }
         }
+
+// ACTUALIZAR LOS DATOS DEL PRODUCTO
         producto.setNombre(nombre);
         producto.setCantidad(cantidad);
         producto.setUnidad(unidad);
@@ -230,6 +264,10 @@ public class MenuProductos {
             ((NoPerecedero) producto).setConsumoPreferente(fecha);
 
         }
+
+// GUARDAR EN LA BASE DE DATOS
+        
+
         boolean actualizado = productoDAO.actualizar(producto);
 
         if (actualizado) {
@@ -314,6 +352,8 @@ public class MenuProductos {
     public void eliminar() {
 
         System.out.println("\n--- ELIMINAR PRODUCTO ---");
+
+        listar();
 
         System.out.print("Introduce el ID del producto que deseas eliminar: ");
         int id = Integer.parseInt(sc.nextLine());
